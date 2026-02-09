@@ -18,7 +18,7 @@ class HoodieOrder extends Model
         'printed_name',
         'payment_proof_url',
         'status',
-        'qr_token',
+        // 'qr_token', // Removed
         'delivered_at',
         'delivered_by',
     ];

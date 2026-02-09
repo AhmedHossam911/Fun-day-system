@@ -11,7 +11,7 @@
             <!-- Scanner Section -->
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 mb-6 text-center">
                 <div id="reader" class="w-full max-w-md mx-auto" style="min-height: 300px;"></div>
-                <p class="mt-4 text-gray-500 text-sm">Point camera at the QR code to scan.</p>
+                <p class="mt-4 text-gray-500 text-sm">Scan QR (Name - ID) or enter ID manually.</p>
 
                 <div class="mt-4">
                     <button @click="toggleCamera"
@@ -25,7 +25,7 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 mb-6">
                 <h3 class="text-lg font-medium text-gray-900 mb-4">Manual Entry (Fallback)</h3>
                 <div class="flex gap-4">
-                    <input type="text" x-model="manualToken" placeholder="Enter QR Token or Order ID"
+                    <input type="text" x-model="manualToken" placeholder="Enter Order ID (e.g. 50)"
                         class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm block w-full">
                     <button @click="manualVerify"
                         class="bg-gray-800 text-white px-4 py-2 rounded-md hover:bg-gray-700">Verify</button>
@@ -158,21 +158,7 @@
                 },
 
                 verifyOrder(token) {
-                    // If token is JSON, parse it to get ID. Or just send as is.
-                    // Implementation Plan says: QR contains JSON {id, name, ...}
-                    // Backend expects 'qr_token' in DB to match what is sent.
-                    // If QR contains JSON, we probably stored just the UUID in 'qr_token' column
-                    // and the QR is `{"id": "uuid", ...}`.
-                    // So we need to extract `id` if it's JSON logic.
-                    // Let's assume simplest case: verify handles both or we try to parse.
-
-                    let cleanToken = token;
-                    try {
-                        const json = JSON.parse(token);
-                        if (json.id) cleanToken = json.id; // Assume 'id' is the token
-                    } catch (e) {
-                        // Not JSON, assume raw token
-                    }
+                    // Token is now just the ID or "Name - ID" string from the QR code.
 
                     fetch('{{ route('hoodies.scan') }}', {
                             method: 'POST',
@@ -181,7 +167,7 @@
                                 'X-CSRF-TOKEN': '{{ csrf_token() }}'
                             },
                             body: JSON.stringify({
-                                qr_token: cleanToken
+                                id: token
                             })
                         })
                         .then(response => response.json().then(data => ({

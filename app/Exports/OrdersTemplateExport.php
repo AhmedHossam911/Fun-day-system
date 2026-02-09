@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Exports;
+
+use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\FromArray;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithStyles;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+
+class OrdersTemplateExport implements FromArray, WithHeadings, ShouldAutoSize, WithStyles
+{
+    public function headings(): array
+    {
+        return [
+            'Full Name',
+            'Mobile Number',
+            'Color',
+            'Size',
+            'Custom Length',
+            'Custom Width',
+            'Printed Name',
+        ];
+    }
+
+    public function array(): array
+    {
+        return [
+            ['Ahmed Hossam', '01012345678', 'Black', 'L', '70', '55', 'Ahmed'],
+        ];
+    }
+
+    public function styles(Worksheet $sheet)
+    {
+        return [
+            1 => ['font' => ['bold' => true]],
+        ];
+    }
+}
