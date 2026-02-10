@@ -41,32 +41,56 @@ class HoodieController extends Controller
     public function scan(Request $request)
     {
         $request->validate([
-            'id' => 'required', // Changed from qr_token to id. Accepts string or int.
+            'id' => 'required', // Can be ID, Token (id|name), Name, or Mobile
         ]);
 
-        // Input can be just "ID" (e.g. "150") or "Name - ID" (e.g. "Ahmed - 150")
-        $input = $request->id;
-        $orderId = $input;
+        $input = trim($request->id);
+        $order = null;
 
-        // Simple parsing: if contains " - ", try to take the last part
-        if (str_contains($input, ' - ')) {
+        // 1. Try to parse as Token (ID|Name) or (Name - ID)
+        if (str_contains($input, '|')) {
+            // New Format: id|name
+            $parts = explode('|', $input);
+            $possibleId = $parts[0];
+            if (is_numeric($possibleId)) {
+                $order = HoodieOrder::find($possibleId);
+            }
+        } elseif (str_contains($input, ' - ')) {
+            // Old Format: Name - ID
             $parts = explode(' - ', $input);
-            $orderId = end($parts);
+            $possibleId = end($parts);
+            if (is_numeric($possibleId)) {
+                $order = HoodieOrder::find($possibleId);
+            }
+        } elseif (is_numeric($input)) {
+            // 2. Try as direct Order ID
+            $order = HoodieOrder::find($input);
         }
 
-        // Validate that orderId is numeric
-        if (!is_numeric($orderId)) {
-            return response()->json(['error' => 'Invalid Order ID format. Please use "Name - ID" or just "ID".'], 400);
-        }
+        // 3. Fallback: Search by Name or Mobile
+        if (!$order) {
+            $orders = HoodieOrder::where('full_name', 'LIKE', "%{$input}%")
+                ->orWhere('mobile_number', 'LIKE', "%{$input}%")
+                ->get();
 
-        $order = HoodieOrder::find($orderId);
+            if ($orders->count() > 1) {
+                // Return list of matches for the user to select
+                return response()->json([
+                    'success' => true,
+                    'multiple' => true,
+                    'matches' => $orders->load('hoodie')
+                ]);
+            }
+
+            $order = $orders->first();
+        }
 
         if (!$order) {
-            return response()->json(['error' => 'Order #' . $orderId . ' not found.'], 404);
+            return response()->json(['error' => 'Order not found for input: ' . $input], 404);
         }
 
         if ($order->status === 'DELIVERED') {
-            return response()->json(['error' => 'Warning: Order #' . $order->id . ' matches, but it has ALREADY been delivered!', 'order' => $order->load('hoodie')], 400);
+            return response()->json(['error' => 'Warning: Order #' . $order->id . ' (' . $order->full_name . ') has ALREADY been delivered!', 'order' => $order->load('hoodie')], 400);
         }
 
         // Return order details for confirmation

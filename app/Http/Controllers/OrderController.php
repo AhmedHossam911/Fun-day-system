@@ -9,6 +9,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Response;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Imports\OrdersImport;
+use App\Exports\OrdersTemplateExport;
+use Illuminate\Support\Facades\Log;
 
 class OrderController extends Controller
 {
@@ -64,7 +68,6 @@ class OrderController extends Controller
                 'mobile_number' => $request->mobile_number,
                 'hoodie_id' => $hoodie->id,
                 'status' => 'PENDING',
-                // 'qr_token' => Str::uuid()->toString(), // Removed as per request
                 'custom_size_length' => $request->custom_size_length,
                 'custom_size_width' => $request->custom_size_width,
                 'printed_name' => $request->printed_name,
@@ -85,56 +88,65 @@ class OrderController extends Controller
         }
 
         $request->validate([
-            'file' => 'required|file|mimes:csv,txt',
+            'file' => 'required|file|mimes:csv,txt,xlsx,xls',
         ]);
 
-        $file = $request->file('file');
-        $handle = fopen($file->getPathname(), 'r');
-        $header = fgetcsv($handle); // Skip header
-
-        DB::beginTransaction();
         try {
-            $count = 0;
-            while (($row = fgetcsv($handle)) !== false) {
-                // Expected CSV: Name, Mobile, Color, Size, Length, Width, PrintedName
-                if (count($row) < 4) continue;
+            Log::info('Starting Excel Import');
+            $import = new OrdersImport;
+            Excel::import($import, $request->file('file'));
 
-                $data = [
-                    'full_name' => $row[0],
-                    'mobile_number' => $row[1],
-                    'color' => $row[2],
-                    'size' => $row[3],
-                ];
+            Log::info('Excel Import Finished');
 
-                $hoodie = Hoodie::firstOrCreate(
-                    ['color' => $data['color'], 'size' => $data['size']],
-                    ['stock_quantity' => 0]
-                );
-
-                HoodieOrder::create([
-                    'full_name' => $data['full_name'],
-                    'mobile_number' => $data['mobile_number'],
-                    'hoodie_id' => $hoodie->id,
-                    'status' => 'PENDING',
-                    // 'qr_token' => Str::uuid()->toString(), // Removed
-                    'custom_size_length' => !empty($row[4]) ? $row[4] : null,
-                    'custom_size_width' => !empty($row[5]) ? $row[5] : null,
-                    'printed_name' => !empty($row[6]) ? $row[6] : null,
-                ]);
-                $count++;
+            if ($import->failures()->isNotEmpty()) {
+                $failures = $import->failures()->sortBy(function ($failure) {
+                    return $failure->values()['full_name'] ?? '';
+                });
+                return back()->with('success', 'Orders processed with some skips.')->with('import_errors', $failures);
             }
 
-            DB::commit();
-            fclose($handle);
-            return back()->with('success', "$count orders imported successfully!");
+            return back()->with('success', 'Orders imported successfully!');
         } catch (\Exception $e) {
-            DB::rollBack();
+            Log::error('Import Error: ' . $e->getMessage());
             return back()->with('error', 'Import failed: ' . $e->getMessage());
         }
     }
 
     public function downloadTemplate()
     {
-        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\OrdersTemplateExport, 'orders_template.xlsx');
+        return Excel::download(new OrdersTemplateExport, 'orders_template.xlsx');
+    }
+
+    public function exportQrs()
+    {
+        if (!Gate::allows('admin')) {
+            abort(403);
+        }
+
+        $orders = HoodieOrder::with('hoodie')->get();
+
+        $zipFileName = 'orders-qrs.zip';
+        $zip = new \ZipArchive;
+        $zipPath = storage_path('app/' . $zipFileName);
+
+        if ($zip->open($zipPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) === TRUE) {
+            foreach ($orders as $order) {
+                $html = view('orders.qrs', compact('order'))->render();
+
+                // Sanitize filename allowing Arabic characters
+                // Remove illegal filename characters: \ / : * ? " < > |
+                $cleanName = preg_replace('/[\\/:*?"<>|]/', '', $order->full_name);
+                // Fallback to ID if name becomes empty or just whitespace
+                if (trim($cleanName) === '') {
+                    $cleanName = 'Order';
+                }
+
+                $filename = $cleanName . '_' . $order->id . '.html';
+                $zip->addFromString($filename, $html);
+            }
+            $zip->close();
+        }
+
+        return response()->download($zipPath)->deleteFileAfterSend(true);
     }
 }

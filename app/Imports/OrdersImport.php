@@ -7,9 +7,15 @@ use App\Models\HoodieOrder;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
+use Maatwebsite\Excel\Concerns\WithValidation;
+use Maatwebsite\Excel\Concerns\SkipsOnFailure;
+use Maatwebsite\Excel\Concerns\SkipsFailures;
+use Maatwebsite\Excel\Validators\Failure;
 
-class OrdersImport implements ToModel, WithHeadingRow
+class OrdersImport implements ToModel, WithHeadingRow, WithValidation, SkipsOnFailure
 {
+    use SkipsFailures;
+
     /**
      * @param array $row
      *
@@ -21,11 +27,6 @@ class OrdersImport implements ToModel, WithHeadingRow
         // Maatwebsite sanitizes headers to snake_case automatically.
 
         \Illuminate\Support\Facades\Log::info('Import Row:', $row);
-
-        if (empty($row['full_name']) || empty($row['mobile_number'])) {
-            \Illuminate\Support\Facades\Log::warning('Skipping row due to missing data', $row);
-            return null;
-        }
 
         $hoodie = Hoodie::firstOrCreate(
             ['color' => $row['color'], 'size' => $row['size']],
@@ -40,6 +41,18 @@ class OrdersImport implements ToModel, WithHeadingRow
             'custom_size_length' => $row['custom_length'] ?? null,
             'custom_size_width' => $row['custom_width'] ?? null,
             'printed_name' => $row['printed_name'] ?? null,
+            'payment_proof_url' => $row['payment_link'] ?? $row['drive_link'] ?? null,
         ]);
+    }
+
+    public function rules(): array
+    {
+        return [
+            'full_name' => 'required',
+            'mobile_number' => 'required',
+            'color' => 'required',
+            'size' => 'required',
+            'payment_link' => 'nullable|url',
+        ];
     }
 }

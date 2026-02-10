@@ -20,13 +20,14 @@ class OrdersTemplateExport implements FromArray, WithHeadings, ShouldAutoSize, W
             'Custom Length',
             'Custom Width',
             'Printed Name',
+            'Payment Link',
         ];
     }
 
     public function array(): array
     {
         return [
-            ['Ahmed Hossam', '01012345678', 'Black', 'L', '70', '55', 'Ahmed'],
+            ['Ahmed Hossam', '01012345678', 'Black', 'L', '70', '55', 'Ahmed', 'https://example.com/payment.jpg'],
         ];
     }
 

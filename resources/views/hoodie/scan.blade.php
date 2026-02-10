@@ -1,72 +1,142 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Scan Hoodie QR') }}
-        </h2>
-    </x-slot>
-
     <div class="py-12" x-data="scannerApp()">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+        <div class="max-w-xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            <!-- Scanner Section -->
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 mb-6 text-center">
-                <div id="reader" class="w-full max-w-md mx-auto" style="min-height: 300px;"></div>
-                <p class="mt-4 text-gray-500 text-sm">Scan QR (Name - ID) or enter ID manually.</p>
+            <div class="mb-8 text-center">
+                <h2 class="text-3xl font-bold text-slate-800 dark:text-slate-100">Scan Hoodie QR</h2>
+                <p class="text-slate-500 dark:text-slate-400 mt-2">Use the camera or enter details manually to deliver
+                    orders.</p>
+            </div>
 
-                <div class="mt-4">
+            <!-- Scanner Card -->
+            <div
+                class="bg-white dark:bg-slate-800 rounded-3xl shadow-xl overflow-hidden ring-1 ring-slate-900/5 dark:ring-white/10 mb-8 relative group">
+                <div
+                    class="relative bg-black aspect-square max-h-[400px] mx-auto w-full flex items-center justify-center overflow-hidden">
+                    <div id="reader" class="w-full h-full object-cover"></div>
+
+                    <!-- Scanner Overlay UI -->
+                    <div class="absolute inset-0 pointer-events-none" x-show="cameraActive">
+                        <div class="absolute inset-0 border-[40px] border-black/50"></div>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="w-64 h-64 border-2 border-indigo-500/50 rounded-3xl relative">
+                                <div
+                                    class="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-indigo-500 rounded-tl-xl -mt-1 -ml-1">
+                                </div>
+                                <div
+                                    class="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-indigo-500 rounded-tr-xl -mt-1 -mr-1">
+                                </div>
+                                <div
+                                    class="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-indigo-500 rounded-bl-xl -mb-1 -ml-1">
+                                </div>
+                                <div
+                                    class="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-indigo-500 rounded-br-xl -mb-1 -mr-1">
+                                </div>
+                                <div class="absolute inset-0 bg-indigo-500/10 animate-pulse"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Idle State -->
+                    <div class="absolute inset-0 flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-900"
+                        x-show="!cameraActive">
+                        <svg class="w-20 h-20 text-slate-300 dark:text-slate-600 mb-4" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                d="M12 4v1m6 11h2m-6 0h-2v4h2v-4zM6 6h2v4H6V6zm8 0h2v4h-2V6zM6 16h2v4H6v-4zm10 6v-2">
+                            </path>
+                        </svg>
+                        <p class="text-slate-500 dark:text-slate-400 font-medium">Camera is inactive</p>
+                    </div>
+                </div>
+
+                <div class="p-6 border-t border-slate-100 dark:border-slate-700/50">
                     <button @click="toggleCamera"
-                        class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700">
+                        class="w-full py-3.5 px-6 rounded-xl font-semibold shadow-lg transition-all transform active:scale-95 flex items-center justify-center gap-2"
+                        :class="cameraActive ? 'bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-900/20 dark:text-red-400' :
+                            'bg-indigo-600 text-white hover:bg-indigo-500 shadow-indigo-500/30'">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                            x-show="!cameraActive">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z">
+                            </path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                            x-show="cameraActive">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
                         <span x-text="cameraActive ? 'Stop Camera' : 'Start Camera'"></span>
                     </button>
                 </div>
             </div>
 
-            <!-- Manual Entry Section -->
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 mb-6">
-                <h3 class="text-lg font-medium text-gray-900 mb-4">Manual Entry (Fallback)</h3>
-                <div class="flex gap-4">
-                    <input type="text" x-model="manualToken" placeholder="Enter Order ID (e.g. 50)"
-                        class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm block w-full">
+            <!-- Manual Search -->
+            <div
+                class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg ring-1 ring-slate-900/5 dark:ring-white/10 p-6">
+                <h3 class="text-base font-semibold text-slate-800 dark:text-slate-100 mb-4 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    Manual Search
+                </h3>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <input type="text" x-model="manualToken" @keydown.enter="manualVerify"
+                        placeholder="Search by ID, Name or Phone..."
+                        class="flex-1 rounded-xl border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900/50 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
                     <button @click="manualVerify"
-                        class="bg-gray-800 text-white px-4 py-2 rounded-md hover:bg-gray-700">Verify</button>
+                        class="w-full sm:w-auto px-6 py-2.5 bg-slate-800 dark:bg-slate-700 text-white font-medium rounded-xl hover:bg-slate-700 dark:hover:bg-slate-600 transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2">
+                        Verify
+                    </button>
                 </div>
             </div>
 
-            <!-- Order Modal -->
-            <div x-show="showModal" class="fixed inset-0 z-50 overflow-y-auto" style="display: none;">
+            <!-- Multiple Matches Modal -->
+            <div x-show="showMatchesModal" class="fixed inset-0 z-50 overflow-y-auto" style="display: none;">
                 <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-                    <div class="fixed inset-0 transition-opacity" aria-hidden="true" @click="showModal = false">
-                        <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
-                    </div>
-
-                    <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-
+                    <div class="fixed inset-0 transition-opacity bg-slate-900/75 backdrop-blur-sm"
+                        @click="showMatchesModal = false"></div>
+                    <span class="hidden sm:inline-block sm:align-middle sm:h-screen">&#8203;</span>
                     <div
-                        class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
-                        <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                            <div class="sm:flex sm:items-start">
-                                <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
-                                    <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">
-                                        Order Confirmation
-                                    </h3>
-                                    <div class="mt-2 text-sm text-gray-500 text-left space-y-2">
-                                        <p><strong>Name:</strong> <span x-text="order.full_name"></span></p>
-                                        <p><strong>Hoodie:</strong> <span
-                                                x-text="order.hoodie?.color + ' - ' + order.hoodie?.size"></span></p>
-                                        <p><strong>Status:</strong> <span x-text="order.status"></span></p>
-                                        <div x-show="errorMsg" class="text-red-600 font-bold mt-2" x-text="errorMsg">
+                        class="inline-block align-bottom bg-white dark:bg-slate-800 rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full ring-1 ring-white/10">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-4">Select Correct Order</h3>
+                            <p class="text-slate-500 dark:text-slate-400 mb-6 text-sm">Multiple orders matched your
+                                search. Please tap the correct one to proceed.</p>
+
+                            <div class="space-y-3 max-h-96 overflow-y-auto pr-2 custom-scrollbar">
+                                <template x-for="match in matches" :key="match.id">
+                                    <button @click="selectMatch(match)"
+                                        class="w-full text-left p-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-all group">
+                                        <div class="flex justify-between items-start">
+                                            <div>
+                                                <h4 class="font-bold text-slate-800 dark:text-slate-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400"
+                                                    x-text="match.full_name"></h4>
+                                                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1"
+                                                    x-text="match.mobile_number"></p>
+                                            </div>
+                                            <span
+                                                class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-mono font-medium text-slate-600 dark:text-slate-400">
+                                                #<span x-text="match.id"></span>
+                                            </span>
                                         </div>
-                                    </div>
-                                </div>
+                                        <div
+                                            class="mt-3 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-500">
+                                            <span
+                                                class="w-3 h-3 rounded-full border border-slate-300 dark:border-slate-600"
+                                                :style="'background-color: ' + (match.hoodie?.color || '#ccc')"></span>
+                                            <span x-text="match.hoodie?.color + ' / ' + match.hoodie?.size"></span>
+                                        </div>
+                                    </button>
+                                </template>
                             </div>
                         </div>
-                        <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                            <button @click="confirmDelivery" type="button"
-                                class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-green-600 text-base font-medium text-white hover:bg-green-700 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm">
-                                Confirm Delivery
-                            </button>
-                            <button @click="showModal = false" type="button"
-                                class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                        <div class="bg-slate-50 dark:bg-slate-800/50 p-4 flex justify-end">
+                            <button @click="showMatchesModal = false"
+                                class="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 font-medium text-sm">
                                 Cancel
                             </button>
                         </div>
@@ -74,10 +144,95 @@
                 </div>
             </div>
 
+            <!-- Single Order Confirmation Modal -->
+            <div x-show="showModal" class="fixed inset-0 z-50 overflow-y-auto" style="display: none;">
+                <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                    <div class="fixed inset-0 transition-opacity bg-slate-900/75 backdrop-blur-sm"
+                        @click="showModal = false"></div>
+                    <span class="hidden sm:inline-block sm:align-middle sm:h-screen">&#8203;</span>
+                    <div
+                        class="inline-block align-bottom bg-white dark:bg-slate-800 rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full ring-1 ring-white/10">
+
+                        <!-- Success/Warning Header -->
+                        <div class="p-6 text-center border-b border-slate-100 dark:border-slate-700/50"
+                            :class="errorMsg ? 'bg-amber-50 dark:bg-amber-900/20' : 'bg-indigo-50 dark:bg-indigo-900/20'">
+                            <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full mb-4"
+                                :class="errorMsg ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400' :
+                                    'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400'">
+                                <svg class="h-8 w-8" x-show="!errorMsg" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M5 13l4 4L19 7" />
+                                </svg>
+                                <svg class="h-8 w-8" x-show="errorMsg" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-bold text-slate-900 dark:text-white">
+                                <span x-text="errorMsg ? 'Already Delivered!' : 'Ready for Delivery'"></span>
+                            </h3>
+                            <p class="text-sm mt-1"
+                                :class="errorMsg ? 'text-amber-600 dark:text-amber-400' : 'text-slate-500 dark:text-slate-400'">
+                                <span x-text="errorMsg || 'Please verify order details below'"></span>
+                            </p>
+                        </div>
+
+                        <div class="p-6 space-y-4">
+                            <div class="bg-slate-50 dark:bg-slate-900/50 rounded-xl p-4 space-y-3">
+                                <div class="flex justify-between">
+                                    <span class="text-sm text-slate-500 dark:text-slate-400">Customer Name</span>
+                                    <span class="font-semibold text-slate-800 dark:text-slate-200"
+                                        x-text="order.full_name"></span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-sm text-slate-500 dark:text-slate-400">Mobile Number</span>
+                                    <span class="font-mono text-slate-800 dark:text-slate-200"
+                                        x-text="order.mobile_number"></span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-sm text-slate-500 dark:text-slate-400">Order ID</span>
+                                    <span class="font-mono text-slate-800 dark:text-slate-200"
+                                        x-text="'#' + order.id"></span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-sm text-slate-500 dark:text-slate-400">Hoodie Details</span>
+                                    <div class="text-right">
+                                        <div class="font-semibold text-slate-800 dark:text-slate-200"
+                                            x-text="order.hoodie?.color + ' - ' + order.hoodie?.size"></div>
+                                        <div class="text-xs text-slate-500" x-show="order.printed_name">Print: <span
+                                                x-text="order.printed_name"></span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-gray-50 dark:bg-slate-800/50 px-6 py-4 flex gap-3">
+                            <button @click="showModal = false" type="button"
+                                class="flex-1 py-3 px-4 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-600 shadow-sm transition-colors">
+                                Cancel
+                            </button>
+                            <button @click="confirmDelivery" type="button" x-show="!errorMsg"
+                                class="flex-1 py-3 px-4 bg-gradient-to-r from-green-600 to-emerald-600 text-white font-bold rounded-xl shadow-lg shadow-green-500/30 hover:shadow-green-500/40 hover:from-green-500 hover:to-emerald-500 transform active:scale-95 transition-all">
+                                Confirm Pickup
+                            </button>
+                            <button @click="showModal = false" type="button" x-show="errorMsg"
+                                class="flex-1 py-3 px-4 bg-amber-600 text-white font-bold rounded-xl shadow-lg shadow-amber-500/30 hover:bg-amber-500 transition-colors">
+                                Close
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Toast Notification -->
-            <div x-show="toast.visible" x-transition
-                class="fixed bottom-4 right-4 bg-gray-800 text-white px-6 py-3 rounded-lg shadow-lg"
-                x-text="toast.message" style="display: none;">
+            <div x-show="toast.visible" x-transition:enter="transition ease-out duration-300"
+                x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
+                x-transition:leave="transition ease-in duration-200"
+                x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 translate-y-2"
+                class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-slate-800/90 dark:bg-white/90 backdrop-blur-sm text-white dark:text-slate-900 px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 z-50">
+                <span x-text="toast.message" class="font-medium text-sm"></span>
             </div>
 
         </div>
@@ -91,7 +246,9 @@
                 cameraActive: false,
                 html5QrcodeScanner: null,
                 showModal: false,
+                showMatchesModal: false,
                 order: {},
+                matches: [],
                 manualToken: '',
                 errorMsg: '',
                 toast: {
@@ -100,12 +257,13 @@
                 },
 
                 init() {
-                    // Pre-request permissions if possible? No, requires gesture via click.
+                    // Cleaner init
                 },
 
                 toggleCamera() {
                     if (this.cameraActive) {
                         this.stopCamera();
+                        this.manualToken = ''; // Clear manual entry to avoid confusion
                     } else {
                         this.startCamera();
                     }
@@ -113,7 +271,6 @@
 
                 startCamera() {
                     this.cameraActive = true;
-                    // Use HTML5Qrcode class for more control
                     const html5QrCode = new Html5Qrcode("reader");
                     this.html5QrcodeScanner = html5QrCode;
 
@@ -122,17 +279,18 @@
                         qrbox: {
                             width: 250,
                             height: 250
-                        }
+                        },
+                        aspectRatio: 1.0
                     };
 
                     html5QrCode.start({
                             facingMode: "environment"
                         }, config, (decodedText, decodedResult) => {
                             console.log(`Code matched = ${decodedText}`, decodedResult);
-                            this.stopCamera(); // Auto-stop on scan
+                            this.stopCamera();
                             this.verifyOrder(decodedText);
                         }, (errorMessage) => {
-                            // parse error, ignore
+                            // ignore parsing errors
                         })
                         .catch(err => {
                             console.log(`Unable to start scanning, error: ${err}`);
@@ -149,6 +307,8 @@
                         }).catch(err => {
                             console.log("Failed to stop qr scanner.");
                         });
+                    } else {
+                        this.cameraActive = false;
                     }
                 },
 
@@ -158,8 +318,7 @@
                 },
 
                 verifyOrder(token) {
-                    // Token is now just the ID or "Name - ID" string from the QR code.
-
+                    // Show loading state if needed
                     fetch('{{ route('hoodies.scan') }}', {
                             method: 'POST',
                             headers: {
@@ -179,22 +338,47 @@
                             body
                         }) => {
                             if (status === 200 && body.success) {
-                                this.order = body.order;
-                                this.errorMsg = '';
-                                this.showModal = true;
+                                if (body.multiple) {
+                                    // Handle multiple matches
+                                    this.matches = body.matches;
+                                    this.showMatchesModal = true;
+                                } else {
+                                    // Single match success
+                                    this.order = body.order;
+                                    this.errorMsg = '';
+                                    this.showModal = true;
+                                }
                             } else {
-                                this.showToast(body.error || 'Scan failed');
-                                // If it's a warning (already delivered), we might still want to show the order
+                                // Error or Warning
                                 if (body.order) {
+                                    // Warning (Already Delivered)
                                     this.order = body.order;
                                     this.errorMsg = body.error;
                                     this.showModal = true;
+                                } else {
+                                    // Pure Error
+                                    this.showToast(body.error || 'Scan failed');
                                 }
                             }
                         })
                         .catch(error => {
                             this.showToast('Network error');
                         });
+                },
+
+                selectMatch(match) {
+                    this.order = match;
+                    this.matches = [];
+                    this.showMatchesModal = false;
+
+                    // Check if delivered
+                    if (match.status === 'DELIVERED') {
+                        this.errorMsg = 'Warning: Order matches, but it has ALREADY been delivered!';
+                    } else {
+                        this.errorMsg = '';
+                    }
+
+                    this.showModal = true;
                 },
 
                 confirmDelivery() {
@@ -213,7 +397,7 @@
                         .then(response => response.json())
                         .then(data => {
                             if (data.success) {
-                                this.showToast('Delivery Successful!');
+                                this.showToast('Delivery Confirmed Successfully!');
                                 this.showModal = false;
                                 this.order = {};
                             } else {

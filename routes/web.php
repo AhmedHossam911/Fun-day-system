@@ -16,11 +16,17 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/undo', [App\Http\Controllers\HoodieController::class, 'undo'])->name('undo');
     });
 
-    Route::resource('inventory', App\Http\Controllers\InventoryController::class)->except(['show', 'destroy']);
+    // Inventory Routes
+    Route::get('inventory', [App\Http\Controllers\InventoryController::class, 'index'])->name('inventory.index');
+    Route::get('inventory/create', [App\Http\Controllers\InventoryController::class, 'create'])->name('inventory.create');
+    Route::post('inventory', [App\Http\Controllers\InventoryController::class, 'store'])->name('inventory.store');
+    Route::get('inventory/{hoodie}/edit', [App\Http\Controllers\InventoryController::class, 'edit'])->name('inventory.edit');
+    Route::put('inventory/{hoodie}', [App\Http\Controllers\InventoryController::class, 'update'])->name('inventory.update');
     Route::resource('users', App\Http\Controllers\UserController::class)->except(['show']);
 
     // Order Management
     Route::get('orders/template', [App\Http\Controllers\OrderController::class, 'downloadTemplate'])->name('orders.template');
+    Route::get('orders/export-qrs', [App\Http\Controllers\OrderController::class, 'exportQrs'])->name('orders.export-qrs');
     Route::post('orders/import', [App\Http\Controllers\OrderController::class, 'import'])->name('orders.import');
     Route::resource('orders', App\Http\Controllers\OrderController::class)->only(['index', 'create', 'store']);
 });

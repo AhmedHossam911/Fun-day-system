@@ -100,29 +100,6 @@
                     @endif
                 </div>
 
-                @if (auth()->user()->role === 'admin')
-                    <div class="mt-8 border-t border-slate-200 dark:border-slate-700 pt-6">
-                        <h4
-                            class="text-sm font-semibold text-slate-500 dark:text-slate-400 mb-4 uppercase tracking-wider">
-                            Import Data</h4>
-                        <form action="{{ route('hoodies.import') }}" method="POST" enctype="multipart/form-data"
-                            class="flex flex-col sm:flex-row gap-4 items-center">
-                            @csrf
-                            <input type="file" name="file" accept=".csv"
-                                class="block w-full text-sm text-slate-500 dark:text-slate-400 
-                                file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 
-                                file:text-sm file:font-semibold 
-                                file:bg-indigo-50 file:text-indigo-700 dark:file:bg-indigo-900/20 dark:file:text-indigo-300
-                                hover:file:bg-indigo-100 dark:hover:file:bg-indigo-900/30 transition-colors"
-                                required>
-                            <button type="submit"
-                                class="w-full sm:w-auto bg-slate-800 dark:bg-slate-700 text-white px-6 py-2.5 rounded-lg hover:bg-slate-700 dark:hover:bg-slate-600 text-sm whitespace-nowrap font-medium transition-colors shadow-sm">
-                                Import CSV
-                            </button>
-                        </form>
-                    </div>
-                @endif
-
                 <!-- Flash Messages -->
                 @if (session('success'))
                     <div
@@ -153,43 +130,77 @@
                     </div>
 
                     <div class="p-0">
-                        <x-table class="border-0 rounded-none shadow-none">
-                            <x-slot name="head">
-                                <x-th>Size</x-th>
-                                <x-th>Color</x-th>
-                                <x-th>Stock</x-th>
-                            </x-slot>
-                            <x-slot name="body">
-                                @forelse ($inventory as $size => $items)
-                                    @foreach ($items as $item)
-                                        <tr
-                                            class="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors border-b border-slate-100 dark:border-slate-700/50 last:border-0">
-                                            <x-td class="font-medium text-slate-900 dark:text-slate-100">
-                                                {{ $size }}
-                                            </x-td>
-                                            <x-td>
-                                                <div class="flex items-center gap-2">
-                                                    <span class="w-2.5 h-2.5 rounded-full border border-slate-200"
-                                                        style="background-color: {{ strtolower($item->color) }}"></span>
-                                                    {{ $item->color }}
-                                                </div>
-                                            </x-td>
-                                            <x-td>
-                                                <span
-                                                    class="{{ $item->stock_quantity < 5 ? 'text-red-600 dark:text-red-400 font-bold' : 'text-slate-700 dark:text-slate-300' }}">
-                                                    {{ $item->stock_quantity }}
-                                                </span>
-                                            </x-td>
+                        <div class="hidden md:block">
+                            <x-table class="border-0 rounded-none shadow-none">
+                                <x-slot name="head">
+                                    <x-th>Size</x-th>
+                                    <x-th>Color</x-th>
+                                    <x-th>Stock</x-th>
+                                </x-slot>
+                                <x-slot name="body">
+                                    @forelse ($inventory as $size => $items)
+                                        @foreach ($items as $item)
+                                            <tr
+                                                class="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors border-b border-slate-100 dark:border-slate-700/50 last:border-0">
+                                                <x-td class="font-medium text-slate-900 dark:text-slate-100">
+                                                    {{ $size }}
+                                                </x-td>
+                                                <x-td>
+                                                    <div class="flex items-center gap-2">
+                                                        <span class="w-2.5 h-2.5 rounded-full border border-slate-200"
+                                                            style="background-color: {{ strtolower($item->color) }}"></span>
+                                                        {{ $item->color }}
+                                                    </div>
+                                                </x-td>
+                                                <x-td>
+                                                    <span
+                                                        class="{{ $item->stock_quantity < 5 ? 'text-red-600 dark:text-red-400 font-bold' : 'text-slate-700 dark:text-slate-300' }}">
+                                                        {{ $item->stock_quantity }}
+                                                    </span>
+                                                </x-td>
+                                            </tr>
+                                        @endforeach
+                                    @empty
+                                        <tr>
+                                            <x-td colspan="3" class="text-center py-8 text-slate-500">No inventory
+                                                data.</x-td>
                                         </tr>
-                                    @endforeach
-                                @empty
-                                    <tr>
-                                        <x-td colspan="3" class="text-center py-8 text-slate-500">No inventory
-                                            data.</x-td>
-                                    </tr>
-                                @endforelse
-                            </x-slot>
-                        </x-table>
+                                    @endforelse
+                                </x-slot>
+                            </x-table>
+                        </div>
+                        <!-- Mobile View -->
+                        <div class="md:hidden p-4 grid grid-cols-1 gap-3">
+                            @forelse ($inventory as $size => $items)
+                                @foreach ($items as $item)
+                                    <div
+                                        class="bg-slate-50 dark:bg-slate-900/50 rounded-lg p-4 border border-slate-100 dark:border-slate-700/50 flex items-center justify-between">
+                                        <div class="flex items-center gap-3">
+                                            <div
+                                                class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm">
+                                                {{ $size }}
+                                            </div>
+                                            <div>
+                                                <div class="flex items-center gap-2 mb-0.5">
+                                                    <span class="w-2 h-2 rounded-full border border-slate-200"
+                                                        style="background-color: {{ strtolower($item->color) }}"></span>
+                                                    <span
+                                                        class="font-medium text-slate-900 dark:text-slate-100">{{ $item->color }}</span>
+                                                </div>
+                                                <div class="text-xs text-slate-500 dark:text-slate-400">Stock Level
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <span
+                                            class="text-lg font-bold {{ $item->stock_quantity < 5 ? 'text-red-600 dark:text-red-400' : 'text-slate-700 dark:text-slate-300' }}">
+                                            {{ $item->stock_quantity }}
+                                        </span>
+                                    </div>
+                                @endforeach
+                            @empty
+                                <div class="text-center py-8 text-slate-500">No inventory data.</div>
+                            @endforelse
+                        </div>
                     </div>
                 </div>
 
@@ -201,34 +212,64 @@
                         <h3 class="text-lg font-bold text-slate-900 dark:text-slate-100">Live Deliveries</h3>
                     </div>
                     <div class="p-0">
-                        <x-table class="border-0 rounded-none shadow-none">
-                            <x-slot name="head">
-                                <x-th>Order</x-th>
-                                <x-th>Staff</x-th>
-                                <x-th>Time</x-th>
-                            </x-slot>
-                            <x-slot name="body">
-                                @forelse ($logs as $log)
-                                    <tr
-                                        class="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors border-b border-slate-100 dark:border-slate-700/50 last:border-0">
-                                        <x-td class="font-medium text-slate-900 dark:text-slate-100">
+                        <div class="hidden md:block">
+                            <x-table class="border-0 rounded-none shadow-none">
+                                <x-slot name="head">
+                                    <x-th>Order</x-th>
+                                    <x-th>Staff</x-th>
+                                    <x-th>Time</x-th>
+                                </x-slot>
+                                <x-slot name="body">
+                                    @forelse ($logs as $log)
+                                        <tr
+                                            class="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors border-b border-slate-100 dark:border-slate-700/50 last:border-0">
+                                            <x-td class="font-medium text-slate-900 dark:text-slate-100">
+                                                {{ $log->order->full_name ?? 'Unknown' }}
+                                            </x-td>
+                                            <x-td class="text-slate-500 dark:text-slate-400">
+                                                {{ $log->user->name ?? 'System' }}
+                                            </x-td>
+                                            <x-td class="text-sm text-slate-400 dark:text-slate-500">
+                                                {{ $log->created_at->diffForHumans() }}
+                                            </x-td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <x-td colspan="3" class="text-center py-8 text-slate-500">No recent
+                                                activity.</x-td>
+                                        </tr>
+                                    @endforelse
+                                </x-slot>
+                            </x-table>
+                        </div>
+                        <!-- Mobile View -->
+                        <div class="md:hidden p-4 grid grid-cols-1 gap-3">
+                            @forelse ($logs as $log)
+                                <div
+                                    class="bg-indigo-50 dark:bg-indigo-900/10 rounded-lg p-3 border border-indigo-100 dark:border-indigo-900/30">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <span class="font-bold text-slate-900 dark:text-slate-100 text-sm">
                                             {{ $log->order->full_name ?? 'Unknown' }}
-                                        </x-td>
-                                        <x-td class="text-slate-500 dark:text-slate-400">
-                                            {{ $log->user->name ?? 'System' }}
-                                        </x-td>
-                                        <x-td class="text-sm text-slate-400 dark:text-slate-500">
-                                            {{ $log->created_at->diffForHumans() }}
-                                        </x-td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <x-td colspan="3" class="text-center py-8 text-slate-500">No recent
-                                            activity.</x-td>
-                                    </tr>
-                                @endforelse
-                            </x-slot>
-                        </x-table>
+                                        </span>
+                                        <span class="text-xs text-indigo-600 dark:text-indigo-400 font-medium">
+                                            {{ $log->created_at->diffForHumans(null, true) }}
+                                        </span>
+                                    </div>
+                                    <div class="flex justify-between items-center text-xs">
+                                        <div class="text-slate-500 dark:text-slate-400">
+                                            by <span
+                                                class="font-semibold text-slate-700 dark:text-slate-300">{{ $log->user->name ?? 'System' }}</span>
+                                        </div>
+                                        <div
+                                            class="px-2 py-0.5 rounded bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                                            #{{ $log->order_id }}
+                                        </div>
+                                    </div>
+                                </div>
+                            @empty
+                                <div class="text-center py-8 text-slate-500">No recent activity.</div>
+                            @endforelse
+                        </div>
                     </div>
                 </div>
             </div>
