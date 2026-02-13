@@ -1,7 +1,7 @@
 <x-app-layout>
 
 
-    <div class="py-12">
+    <div class="py-6 md:py-12 px-4 md:px-0">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8">
             <div class="flex items-center justify-between">
                 <h2 class="font-bold text-2xl text-slate-800 dark:text-slate-100">Hoodie Delivery Dashboard</h2>
@@ -174,27 +174,34 @@
                             @forelse ($inventory as $size => $items)
                                 @foreach ($items as $item)
                                     <div
-                                        class="bg-slate-50 dark:bg-slate-900/50 rounded-lg p-4 border border-slate-100 dark:border-slate-700/50 flex items-center justify-between">
-                                        <div class="flex items-center gap-3">
-                                            <div
-                                                class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm">
-                                                {{ $size }}
+                                        class="bg-slate-50 dark:bg-slate-900/50 rounded-xl p-4 border border-slate-100 dark:border-slate-700/50 flex flex-col gap-3">
+                                        <div class="flex flex-row gap-4">
+                                            <div class="flex flex-col min-w-[3rem]">
+                                                <span
+                                                    class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Size</span>
+                                                <span
+                                                    class="text-2xl font-black text-slate-800 dark:text-slate-100">{{ $size }}</span>
                                             </div>
-                                            <div>
-                                                <div class="flex items-center gap-2 mb-0.5">
-                                                    <span class="w-2 h-2 rounded-full border border-slate-200"
+                                            <div class="flex flex-col">
+                                                <span
+                                                    class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Color</span>
+                                                <div class="flex items-center gap-2">
+                                                    <span class="w-3 h-3 rounded-full border border-slate-200"
                                                         style="background-color: {{ strtolower($item->color) }}"></span>
                                                     <span
-                                                        class="font-medium text-slate-900 dark:text-slate-100">{{ $item->color }}</span>
-                                                </div>
-                                                <div class="text-xs text-slate-500 dark:text-slate-400">Stock Level
+                                                        class="font-bold text-base text-slate-900 dark:text-slate-100">{{ $item->color }}</span>
                                                 </div>
                                             </div>
                                         </div>
-                                        <span
-                                            class="text-lg font-bold {{ $item->stock_quantity < 5 ? 'text-red-600 dark:text-red-400' : 'text-slate-700 dark:text-slate-300' }}">
-                                            {{ $item->stock_quantity }}
-                                        </span>
+                                        <div
+                                            class="flex justify-between items-center pt-3 border-t border-slate-200 dark:border-slate-700/50">
+                                            <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Stock
+                                                Quantity</span>
+                                            <span
+                                                class="text-lg font-bold {{ $item->stock_quantity < 5 ? 'text-red-600 dark:text-red-400' : 'text-slate-700 dark:text-slate-300' }}">
+                                                {{ $item->stock_quantity }}
+                                            </span>
+                                        </div>
                                     </div>
                                 @endforeach
                             @empty

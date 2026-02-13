@@ -15,6 +15,7 @@ class OrdersTemplateExport implements FromArray, WithHeadings, ShouldAutoSize, W
         return [
             'Full Name',
             'Mobile Number',
+            'Email',
             'Color',
             'Size',
             'Custom Length',
@@ -27,7 +28,7 @@ class OrdersTemplateExport implements FromArray, WithHeadings, ShouldAutoSize, W
     public function array(): array
     {
         return [
-            ['Ahmed Hossam', '01012345678', 'Black', 'L', '70', '55', 'Ahmed', 'https://example.com/payment.jpg'],
+            ['Ahmed Hossam', '01012345678', 'ahmed@example.com', 'Black', 'L', '70', '55', 'Ahmed', 'https://example.com/payment.jpg'],
         ];
     }
 

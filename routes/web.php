@@ -21,7 +21,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('inventory/create', [App\Http\Controllers\InventoryController::class, 'create'])->name('inventory.create');
     Route::post('inventory', [App\Http\Controllers\InventoryController::class, 'store'])->name('inventory.store');
     Route::get('inventory/{hoodie}/edit', [App\Http\Controllers\InventoryController::class, 'edit'])->name('inventory.edit');
-    Route::put('inventory/{hoodie}', [App\Http\Controllers\InventoryController::class, 'update'])->name('inventory.update');
+    Route::post('/inventory/update', [App\Http\Controllers\InventoryController::class, 'update'])->name('inventory.update');
+
+    // Email
+    Route::get('/orders/email', [App\Http\Controllers\HoodieController::class, 'emailView'])->name('orders.email');
+    Route::post('/orders/email', [App\Http\Controllers\HoodieController::class, 'sendEmail'])->name('orders.email.send');
+
     Route::resource('users', App\Http\Controllers\UserController::class)->except(['show']);
 
     // Order Management

@@ -36,6 +36,7 @@ class OrdersImport implements ToModel, WithHeadingRow, WithValidation, SkipsOnFa
         return new HoodieOrder([
             'full_name' => $row['full_name'],
             'mobile_number' => $row['mobile_number'],
+            'email' => $row['email'] ?? null,
             'hoodie_id' => $hoodie->id,
             'status' => 'PENDING',
             'custom_size_length' => $row['custom_length'] ?? null,
@@ -50,6 +51,7 @@ class OrdersImport implements ToModel, WithHeadingRow, WithValidation, SkipsOnFa
         return [
             'full_name' => 'required',
             'mobile_number' => 'required',
+            'email' => 'nullable|email',
             'color' => 'required',
             'size' => 'required',
             'payment_link' => 'nullable|url',

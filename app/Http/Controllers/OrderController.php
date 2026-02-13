@@ -16,14 +16,55 @@ use Illuminate\Support\Facades\Log;
 
 class OrderController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         if (!Gate::allows('admin')) {
             abort(403);
         }
 
-        $orders = HoodieOrder::with('hoodie')->latest()->paginate(20);
-        return view('orders.index', compact('orders'));
+        $query = HoodieOrder::with('hoodie')->latest();
+
+        // Search (ID, Name, Mobile)
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('full_name', 'like', "%{$search}%")
+                    ->orWhere('mobile_number', 'like', "%{$search}%")
+                    ->orWhere('id', 'like', "%{$search}%");
+            });
+        }
+
+        // Status Filter
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        // Email Status Filter
+        if ($request->filled('email_status')) {
+            $query->where('email_status', $request->email_status);
+        }
+
+        // Size Filter
+        if ($request->filled('size')) {
+            $query->whereHas('hoodie', function ($q) use ($request) {
+                $q->where('size', $request->size);
+            });
+        }
+
+        // Color Filter
+        if ($request->filled('color')) {
+            $query->whereHas('hoodie', function ($q) use ($request) {
+                $q->where('color', $request->color);
+            });
+        }
+
+        $orders = $query->paginate(20)->withQueryString();
+
+        // Filter Options
+        $sizes = Hoodie::select('size')->distinct()->whereNotNull('size')->orderBy('size')->pluck('size');
+        $colors = Hoodie::select('color')->distinct()->whereNotNull('color')->orderBy('color')->pluck('color');
+
+        return view('orders.index', compact('orders', 'sizes', 'colors'));
     }
 
     public function create()
@@ -48,6 +89,7 @@ class OrderController extends Controller
         $request->validate([
             'full_name' => 'required|string|max:255',
             'mobile_number' => 'required|string|max:20',
+            'email' => 'nullable|email|max:255',
             'size' => 'required|string',
             'color' => 'required|string',
             'custom_size_length' => 'nullable|numeric',
@@ -66,6 +108,7 @@ class OrderController extends Controller
             HoodieOrder::create([
                 'full_name' => $request->full_name,
                 'mobile_number' => $request->mobile_number,
+                'email' => $request->email,
                 'hoodie_id' => $hoodie->id,
                 'status' => 'PENDING',
                 'custom_size_length' => $request->custom_size_length,

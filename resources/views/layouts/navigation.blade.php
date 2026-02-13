@@ -8,6 +8,9 @@
                     <a href="{{ route('hoodies.dashboard') }}">
                         <x-application-logo class="block h-9 w-auto fill-current text-indigo-600 dark:text-indigo-400" />
                     </a>
+                    <a href="{{ route('hoodies.dashboard') }}">
+                        <p class="text-lg font-bold ml-2 text-slate-800 dark:text-slate-100">Fun Day BIS System</p>
+                    </a>
                 </div>
 
                 <!-- Navigation Links -->
@@ -89,49 +92,61 @@
                         </div>
                     </div>
                 </div>
+            </div>
 
-                <!-- Hamburger -->
-                <div class="-mr-2 flex items-center sm:hidden">
-                    <button @click="open = ! open"
-                        class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
-                        <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                            <path :class="{ 'hidden': open, 'inline-flex': !open }" class="inline-flex"
-                                stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M4 6h16M4 12h16M4 18h16" />
-                            <path :class="{ 'hidden': !open, 'inline-flex': open }" class="hidden"
-                                stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
-                </div>
+            <!-- Hamburger -->
+            <div class="-mr-2 flex items-center sm:hidden">
+                <button @click="open = ! open"
+                    class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
+                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
+                        <path :class="{ 'hidden': open, 'inline-flex': !open }" class="inline-flex"
+                            stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16" />
+                        <path :class="{ 'hidden': !open, 'inline-flex': open }" class="hidden" stroke-linecap="round"
+                            stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
             </div>
         </div>
+    </div>
 
-        <!-- Responsive Navigation Menu -->
-        <div :class="{ 'block': open, 'hidden': !open }" class="hidden sm:hidden">
-            <div class="pt-2 pb-3 space-y-1">
-                <a href="{{ route('hoodies.dashboard') }}"
-                    class="block pl-3 pr-4 py-2 border-l-4 {{ request()->routeIs('hoodies.dashboard') ? 'border-indigo-400 text-indigo-700 bg-indigo-50 dark:bg-indigo-900 dark:text-indigo-300 focus:text-indigo-800 focus:bg-indigo-100 focus:border-indigo-700' : 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 hover:border-gray-300 focus:text-gray-800 focus:bg-gray-50 focus:border-gray-300' }} text-base font-medium focus:outline-none transition duration-150 ease-in-out">
-                    Dashboard
+    <!-- Responsive Navigation Menu -->
+    <div :class="{ 'block': open, 'hidden': !open }"
+        class="hidden sm:hidden border-t border-slate-200 dark:border-slate-800">
+        <div class="pt-2 pb-3 space-y-1 px-2">
+            <a href="{{ route('hoodies.dashboard') }}"
+                class="block px-3 py-2 rounded-lg text-base font-medium transition-colors {{ request()->routeIs('hoodies.dashboard') ? 'bg-indigo-50 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200' }}">
+                Dashboard
+            </a>
+
+            @if (auth()->check() && auth()->user()->role === 'admin')
+                <a href="{{ route('orders.index') }}"
+                    class="block px-3 py-2 rounded-lg text-base font-medium transition-colors {{ request()->routeIs('orders.*') ? 'bg-indigo-50 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200' }}">
+                    Orders
                 </a>
+                <a href="{{ route('inventory.index') }}"
+                    class="block px-3 py-2 rounded-lg text-base font-medium transition-colors {{ request()->routeIs('inventory.*') ? 'bg-indigo-50 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200' }}">
+                    Inventory
+                </a>
+                <a href="{{ route('users.index') }}"
+                    class="block px-3 py-2 rounded-lg text-base font-medium transition-colors {{ request()->routeIs('users.*') ? 'bg-indigo-50 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200' }}">
+                    Users
+                </a>
+            @endif
+        </div>
 
-                @if (auth()->check() && auth()->user()->role === 'admin')
-                    <a href="{{ route('inventory.index') }}"
-                        class="block pl-3 pr-4 py-2 border-l-4 {{ request()->routeIs('inventory.*') ? 'border-indigo-400 text-indigo-700 bg-indigo-50 dark:bg-indigo-900 dark:text-indigo-300 focus:text-indigo-800 focus:bg-indigo-100 focus:border-indigo-700' : 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 hover:border-gray-300 focus:text-gray-800 focus:bg-gray-50 focus:border-gray-300' }} text-base font-medium focus:outline-none transition duration-150 ease-in-out">
-                        Inventory
-                    </a>
-                    <a href="{{ route('users.index') }}"
-                        class="block pl-3 pr-4 py-2 border-l-4 {{ request()->routeIs('users.*') ? 'border-indigo-400 text-indigo-700 bg-indigo-50 dark:bg-indigo-900 dark:text-indigo-300 focus:text-indigo-800 focus:bg-indigo-100 focus:border-indigo-700' : 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 hover:border-gray-300 focus:text-gray-800 focus:bg-gray-50 focus:border-gray-300' }} text-base font-medium focus:outline-none transition duration-150 ease-in-out">
-                        Users
-                    </a>
-                @endif
-            </div>
-
-            <!-- Mobile Dark Mode Toggle -->
-            <div class="px-4 py-3 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center">
-                <span class="text-base font-medium text-slate-600 dark:text-slate-400">Theme</span>
+        <!-- Mobile Settings & Options -->
+        <div class="pt-4 pb-4 border-t border-slate-200 dark:border-slate-800">
+            <div class="px-4 flex items-center justify-between mb-4">
+                <div>
+                    <div class="font-medium text-base text-slate-800 dark:text-slate-200">
+                        {{ Auth::user()->name ?? 'User' }}</div>
+                    <div class="font-medium text-sm text-slate-500 dark:text-slate-400">
+                        {{ Auth::user()->email ?? '' }}</div>
+                </div>
+                <!-- Mobile Dark Mode Toggle -->
                 <button @click="darkMode = !darkMode" type="button"
-                    class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                    class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
                     <svg x-show="!darkMode" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                         <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
                     </svg>
@@ -144,23 +159,15 @@
                 </button>
             </div>
 
-            <!-- Responsive Settings Options -->
-            <div class="pt-4 pb-1 border-t border-gray-200">
-                <div class="px-4">
-                    <div class="font-medium text-base text-gray-800">{{ Auth::user()->name ?? 'User' }}</div>
-                    <div class="font-medium text-sm text-gray-500">{{ Auth::user()->email ?? '' }}</div>
-                </div>
-
-                <div class="mt-3 space-y-1">
-                    <!-- Authentication -->
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit"
-                            class="block w-full text-left pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-50 hover:border-gray-300 focus:outline-none focus:text-gray-800 focus:bg-gray-50 focus:border-gray-300 transition duration-150 ease-in-out">
-                            Logout
-                        </button>
-                    </form>
-                </div>
+            <div class="space-y-1 px-2">
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <a href="{{ route('logout') }}" onclick="event.preventDefault(); this.closest('form').submit();"
+                        class="block px-3 py-2 rounded-lg text-base font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200 transition-colors">
+                        Logout
+                    </a>
+                </form>
             </div>
         </div>
+    </div>
 </nav>

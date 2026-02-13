@@ -211,13 +211,16 @@ class HoodieController extends Controller
         DB::beginTransaction();
         try {
             while (($row = fgetcsv($handle)) !== false) {
-                // Expected CSV: Name, Mobile, Color, Size, ...
+                // Expected CSV: Name, Mobile, Email, Color, Size, ...
+                // Re-mapped based on user confirmation that email is available
+                // Let's assume Email is the 3rd column (index 2)
 
                 $data = [
                     'full_name' => $row[0],
                     'mobile_number' => $row[1],
-                    'color' => $row[2],
-                    'size' => $row[3],
+                    'email' => !empty($row[2]) ? $row[2] : null, // Added Email
+                    'color' => $row[3],
+                    'size' => $row[4],
                 ];
 
                 // Find or Create Hoodie (Inventory)
@@ -229,12 +232,13 @@ class HoodieController extends Controller
                 HoodieOrder::create([
                     'full_name' => $data['full_name'],
                     'mobile_number' => $data['mobile_number'],
+                    'email' => $data['email'],
                     'hoodie_id' => $hoodie->id,
                     'status' => 'PENDING',
                     'qr_token' => Str::uuid()->toString(),
-                    'custom_size_length' => $row[4] ?? null,
-                    'custom_size_width' => $row[5] ?? null,
-                    'printed_name' => $row[6] ?? null,
+                    'custom_size_length' => $row[5] ?? null,
+                    'custom_size_width' => $row[6] ?? null,
+                    'printed_name' => $row[7] ?? null,
                 ]);
             }
 
@@ -245,5 +249,56 @@ class HoodieController extends Controller
             DB::rollBack();
             return back()->with('error', 'Import failed: ' . $e->getMessage());
         }
+    }
+
+    public function emailView()
+    {
+        if (!Gate::allows('admin')) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $customers = HoodieOrder::select('id', 'full_name', 'mobile_number', 'email')
+            ->whereNotNull('email')
+            ->orderBy('full_name')
+            ->get();
+
+        return view('orders.email_form', compact('customers'));
+    }
+
+    public function sendEmail(Request $request)
+    {
+        if (!Gate::allows('admin')) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $request->validate([
+            'subject' => 'required|string|max:255',
+            'content' => 'required|string',
+            'recipient_type' => 'required|in:all,specific',
+            'order_id' => 'required_if:recipient_type,specific|nullable|exists:hoodie_orders,id',
+        ]);
+
+        $count = 0;
+
+        if ($request->recipient_type === 'specific') {
+            $order = HoodieOrder::findOrFail($request->order_id);
+            if ($order->email && filter_var($order->email, FILTER_VALIDATE_EMAIL)) {
+                \App\Jobs\SendOrderAnnouncementJob::dispatch($order->email, $request->subject, $request->content, $order);
+                $count = 1;
+            } else {
+                return back()->with('error', "Selected customer does not have a valid email.");
+            }
+        } else {
+            // Send to ALL
+            $orders = HoodieOrder::whereNotNull('email')->get();
+            foreach ($orders as $order) {
+                if (filter_var($order->email, FILTER_VALIDATE_EMAIL)) {
+                    \App\Jobs\SendOrderAnnouncementJob::dispatch($order->email, $request->subject, $request->content, $order);
+                    $count++;
+                }
+            }
+        }
+
+        return back()->with('success', "Email dispatch started for $count recipient(s)!");
     }
 }

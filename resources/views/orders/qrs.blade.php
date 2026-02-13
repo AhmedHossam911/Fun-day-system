@@ -4,202 +4,317 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Your Fun Day Hoodie Receipt</title>
+    <title>Hoodie Pickup Receipt</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap');
 
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.85);
+            --accent-primary: #6366f1;
+            --accent-secondary: #a855f7;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
         body {
             font-family: 'Outfit', sans-serif;
-            background-color: #f8fafc;
+            background-color: var(--bg-dark);
+            background-image:
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.2) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.2) 0px, transparent 50%);
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
             margin: 0;
-            color: #1e293b;
+            color: var(--text-main);
+            padding: 20px;
         }
 
         .ticket-container {
-            background-color: #fff;
+            display: flex;
+            background: var(--card-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
             width: 100%;
-            max-width: 400px;
+            max-width: 800px;
+            /* Wider to accommodate ticket style */
             border-radius: 24px;
-            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow:
+                0 25px 50px -12px rgba(0, 0, 0, 0.6),
+                0 0 0 1px rgba(255, 255, 255, 0.05) inset;
             overflow: hidden;
+            position: relative;
+            flex-direction: row;
+            /* Horizontal layout */
+        }
+
+        /* Left Section: Details */
+        .ticket-left {
+            flex: 2;
+            padding: 40px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-right: 2px dashed rgba(255, 255, 255, 0.15);
+            /* Perforated line effect */
+        }
+
+        /* Right Section: QR */
+        .ticket-right {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
             position: relative;
         }
 
-        .header {
-            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
-            padding: 30px 20px;
-            text-align: center;
+        /* Perforation circles */
+        .ticket-left::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 20px;
+            height: 20px;
+            background-color: var(--bg-dark);
+            border-radius: 50%;
+            box-shadow: inset -1px -1px 2px rgba(255, 255, 255, 0.1);
+        }
+
+        .ticket-left::before {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            right: -10px;
+            width: 20px;
+            height: 20px;
+            background-color: var(--bg-dark);
+            border-radius: 50%;
+            box-shadow: inset -1px 1px 2px rgba(255, 255, 255, 0.1);
+        }
+
+        .brand-badge {
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
             color: white;
-        }
-
-        .header h1 {
-            margin: 0;
-            font-size: 1.5rem;
-            font-weight: 800;
-            letter-spacing: -0.025em;
-        }
-
-        .header p {
-            margin: 5px 0 0;
-            opacity: 0.9;
-            font-size: 0.9rem;
-        }
-
-        .content {
-            padding: 30px;
-            text-align: center;
-        }
-
-        .qr-wrapper {
-            background: #fff;
-            padding: 15px;
-            border-radius: 16px;
-            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05);
-            display: inline-block;
-            margin-bottom: 20px;
-        }
-
-        .qr-wrapper svg {
-            width: 180px;
-            height: 180px;
-            display: block;
-        }
-
-        .greeting {
-            font-size: 1.25rem;
-            font-weight: 600;
-            margin-bottom: 5px;
-            color: #0f172a;
-        }
-
-        .message {
-            color: #64748b;
-            font-size: 0.95rem;
+            align-self: flex-start;
             margin-bottom: 25px;
-            line-height: 1.5;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
         }
 
-        .details-box {
-            background-color: #f1f5f9;
-            border-radius: 12px;
-            padding: 15px;
-            text-align: left;
+        h1.recipient-name {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin: 0 0 10px 0;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.1;
         }
 
-        .detail-row {
+        .order-meta {
+            color: var(--accent-primary);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 30px;
             display: flex;
-            justify-content: space-between;
-            margin-bottom: 8px;
-            font-size: 0.9rem;
+            align-items: center;
+            gap: 10px;
         }
 
-        .detail-row:last-child {
-            margin-bottom: 0;
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
         }
 
         .detail-label {
-            color: #64748b;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 5px;
         }
 
         .detail-value {
+            font-size: 1.25rem;
             font-weight: 600;
-            color: #334155;
+            color: #fff;
         }
 
-        .footer {
-            background-color: #f8fafc;
-            padding: 15px;
+        /* QR Section Styling */
+        .qr-frame {
+            background: #fff;
+            padding: 12px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+            margin-bottom: 20px;
+            max-width: 100%;
+        }
+
+        .qr-frame svg {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-width: 160px;
+        }
+
+        .scan-instruction {
             text-align: center;
             font-size: 0.8rem;
-            color: #94a3b8;
-            border-top: 1px dashed #cbd5e1;
+            color: var(--text-muted);
+            line-height: 1.4;
         }
 
-        .cut-line {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 10px;
-            background: radial-gradient(circle, transparent 6px, #fff 7px) -13px -5px / 20px 20px repeat-x;
-            transform: rotate(180deg);
+        .mobile-number-display {
+            margin-top: 10px;
+            font-family: monospace;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            opacity: 0.8;
+            letter-spacing: 1px;
+        }
+
+        /* Responsive design for mobile */
+        @media (max-width: 768px) {
+            .ticket-container {
+                flex-direction: column;
+                max-width: 400px;
+            }
+
+            .ticket-left {
+                border-right: none;
+                border-bottom: 2px dashed rgba(255, 255, 255, 0.15);
+                padding: 30px;
+            }
+
+            .ticket-left::after {
+                top: auto;
+                bottom: -10px;
+                right: -10px;
+            }
+
+            .ticket-left::before {
+                top: auto;
+                bottom: -10px;
+                left: -10px;
+                /* Move to left side for bottom border */
+            }
+
+            .ticket-right {
+                padding: 30px;
+            }
+
+            h1.recipient-name {
+                font-size: 1.8rem;
+            }
         }
 
         @media print {
-            @page {
-                margin: 0;
-                size: auto;
-            }
-
             body {
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
-                background-color: #fff;
+                background: #fff;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
             }
 
             .ticket-container {
                 box-shadow: none;
-                border: 1px solid #e2e8f0;
-                max-width: 100%;
-                width: 100%;
-                margin: 0;
-                border-radius: 0;
+                border: 1px solid #000;
+                background: #fff;
+                color: #000;
             }
 
-            .cut-line {
-                display: none;
+            .ticket-left {
+                border-right: 2px dashed #ccc;
             }
+
+            .brand-badge {
+                background: #000;
+                color: #fff;
+            }
+
+            h1.recipient-name {
+                -webkit-text-fill-color: #000;
+                color: #000;
+                background: none;
+            }
+
+            .order-meta {
+                color: #000;
+            }
+
+            .detail-value,
+            .detail-label {
+                color: #000;
+            }
+
+            .scan-instruction {
+                color: #000;
+            }
+
+            .mobile-number-display {
+                color: #000;
+            }
+
+            /* Hide perforation holes on print if needed, or keep for style */
         }
     </style>
 </head>
 
 <body>
     <div class="ticket-container">
-        <div class="cut-line"></div>
-        <div class="header">
-            <h1>Fun Day BIS</h1>
-            <p>Official Hoodie Receipt</p>
-        </div>
 
-        <div class="content">
-            <div class="greeting">Hi, {{ $order->full_name }}!</div>
-            <p class="message">
-                We're so excited to give you your hoodie! Scan this QR code at the collection point to claim it.
-            </p>
+        <div class="ticket-left">
+            <div class="brand-badge">Hoodie Pickup QR</div>
+            <h1 class="recipient-name">{{ $order->full_name }}</h1>
+            <div class="order-meta">#{{ $order->id }}</div>
 
-            <div class="qr-wrapper">
-                {!! QrCode::size(180)->encoding('UTF-8')->generate($order->id . '|' . $order->full_name) !!}
-            </div>
-
-            <div class="details-box">
-                <div class="detail-row">
-                    <span class="detail-label">Order ID</span>
-                    <span class="detail-value">#{{ $order->id }}</span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">Mobile</span>
-                    <span class="detail-value">{{ $order->mobile_number }}</span>
-                </div>
-                <div class="detail-row">
+            <div class="details-grid">
+                <div class="detail-item">
                     <span class="detail-label">Item</span>
                     <span class="detail-value">{{ $order->hoodie->color }} / {{ $order->hoodie->size }}</span>
                 </div>
+                <div class="detail-item">
+                    <span class="detail-label">Mobile</span>
+                    <span class="detail-value">{{ $order->mobile_number }}</span>
+                </div>
                 @if ($order->printed_name)
-                    <div class="detail-row">
-                        <span class="detail-label">Print</span>
-                        <span class="detail-value">{{ $order->printed_name }}</span>
+                    <div class="detail-item" style="grid-column: span 2; margin-top: 10px;">
+                        <span class="detail-label">Printed Name</span>
+                        <span class="detail-value"
+                            style="color: var(--accent-secondary);">{{ $order->printed_name }}</span>
                     </div>
                 @endif
             </div>
         </div>
 
-        <div class="footer">
-            Keep this file safe! Only one scan allowed.
+        <div class="ticket-right">
+            <div class="qr-frame">
+                {!! QrCode::size(160)->encoding('UTF-8')->generate($order->id . '|' . $order->full_name . '|' . $order->mobile_number) !!}
+            </div>
+            <div class="scan-instruction">
+                Scan to collect<br>
+                <div class="mobile-number-display">{{ $order->mobile_number }}</div>
+            </div>
         </div>
+
     </div>
 </body>
 

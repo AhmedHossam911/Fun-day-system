@@ -1,7 +1,7 @@
 <x-app-layout>
 
 
-    <div class="py-12">
+    <div class="py-6 md:py-12 px-4 md:px-0">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <div class="flex justify-between items-center mb-6">
                 <h3 class="text-xl font-bold text-slate-800 dark:text-slate-100">Hoodie Stock</h3>
@@ -80,30 +80,41 @@
                         @forelse ($hoodies as $hoodie)
                             <div
                                 class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4 shadow-sm flex flex-col gap-4">
-                                <div class="flex justify-between items-start">
-                                    <div class="flex items-center gap-3">
-                                        <div
-                                            class="w-12 h-12 rounded-lg bg-slate-100 dark:bg-slate-900 flex items-center justify-center text-lg font-bold text-slate-700 dark:text-slate-300">
-                                            {{ $hoodie->size }}
+                                <div class="flex flex-col gap-3">
+                                    <div class="flex flex-row gap-4">
+                                        <div class="flex flex-col min-w-[3rem]">
+                                            <span
+                                                class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Size</span>
+                                            <span
+                                                class="text-2xl font-black text-slate-800 dark:text-slate-100">{{ $hoodie->size }}</span>
                                         </div>
-                                        <div>
-                                            <div class="flex items-center gap-2 mb-1">
-                                                <span class="w-3 h-3 rounded-full border border-slate-300"
+                                        <div class="flex flex-col">
+                                            <span
+                                                class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Color</span>
+                                            <div class="flex items-center gap-2">
+                                                <span class="w-5 h-5 rounded-full border border-slate-300"
                                                     style="background-color: {{ strtolower($hoodie->color) }}"></span>
                                                 <span
-                                                    class="font-bold text-slate-800 dark:text-slate-100">{{ $hoodie->color }}</span>
+                                                    class="font-bold text-lg text-slate-800 dark:text-slate-100">{{ $hoodie->color }}</span>
                                             </div>
-                                            @if ($hoodie->stock_quantity < 5)
-                                                <span class="text-xs font-medium text-red-600 dark:text-red-400">
-                                                    Low Stock: {{ $hoodie->stock_quantity }}
-                                                </span>
-                                            @else
-                                                <span
-                                                    class="text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                                                    Quantity: {{ $hoodie->stock_quantity }}
-                                                </span>
-                                            @endif
                                         </div>
+                                    </div>
+
+                                    <div
+                                        class="flex justify-between items-center pt-2 border-t border-slate-100 dark:border-slate-700/50">
+                                        <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Current
+                                            Stock</span>
+                                        @if ($hoodie->stock_quantity < 5)
+                                            <span
+                                                class="px-2.5 py-1 rounded-lg bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 font-bold text-sm">
+                                                Low: {{ $hoodie->stock_quantity }}
+                                            </span>
+                                        @else
+                                            <span
+                                                class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 font-bold text-sm">
+                                                {{ $hoodie->stock_quantity }} Units
+                                            </span>
+                                        @endif
                                     </div>
                                 </div>
                                 <div class="pt-3 border-t border-slate-100 dark:border-slate-700/50 flex justify-end">

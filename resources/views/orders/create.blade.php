@@ -69,6 +69,16 @@
                                             class="w-full rounded-xl border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900/50 text-slate-700 dark:text-slate-200 py-3 px-4 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow shadow-sm"
                                             placeholder="e.g. 01xxxxxxxxx" required>
                                     </div>
+
+                                    <div class="md:col-span-2">
+                                        <label for="email"
+                                            class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Email
+                                            Address <span
+                                                class="text-slate-400 font-normal ml-1">(Optional)</span></label>
+                                        <input type="email" name="email" id="email" value="{{ old('email') }}"
+                                            class="w-full rounded-xl border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900/50 text-slate-700 dark:text-slate-200 py-3 px-4 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow shadow-sm"
+                                            placeholder="e.g. jane@example.com">
+                                    </div>
                                 </div>
                             </div>
 

@@ -83,13 +83,14 @@
                     </svg>
                     Manual Search
                 </h3>
-                <div class="flex flex-col sm:flex-row gap-3">
-                    <input type="text" x-model="manualToken" @keydown.enter="manualVerify"
+                <div class="flex flex-col gap-4">
+                    <label class="sr-only" for="manualToken">Order ID / Phone</label>
+                    <input type="text" id="manualToken" x-model="manualToken" @keydown.enter="manualVerify"
                         placeholder="Search by ID, Name or Phone..."
-                        class="flex-1 rounded-xl border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900/50 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                        class="w-full rounded-xl border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900/50 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-transparent px-4 py-3.5 text-base shadow-sm">
                     <button @click="manualVerify"
-                        class="w-full sm:w-auto px-6 py-2.5 bg-slate-800 dark:bg-slate-700 text-white font-medium rounded-xl hover:bg-slate-700 dark:hover:bg-slate-600 transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2">
-                        Verify
+                        class="w-full px-6 py-3.5 bg-slate-800 dark:bg-slate-700 text-white font-bold rounded-xl hover:bg-slate-700 dark:hover:bg-slate-600 transition-all shadow-lg active:scale-95 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2">
+                        Verify Order
                     </button>
                 </div>
             </div>
@@ -180,29 +181,52 @@
                         </div>
 
                         <div class="p-6 space-y-4">
-                            <div class="bg-slate-50 dark:bg-slate-900/50 rounded-xl p-4 space-y-3">
-                                <div class="flex justify-between">
-                                    <span class="text-sm text-slate-500 dark:text-slate-400">Customer Name</span>
-                                    <span class="font-semibold text-slate-800 dark:text-slate-200"
+                            <div class="bg-slate-50 dark:bg-slate-900/50 rounded-xl p-5 space-y-4">
+                                <div class="flex flex-col gap-1">
+                                    <span
+                                        class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Customer
+                                        Name</span>
+                                    <span class="font-bold text-lg text-slate-800 dark:text-slate-200 break-words"
                                         x-text="order.full_name"></span>
                                 </div>
-                                <div class="flex justify-between">
-                                    <span class="text-sm text-slate-500 dark:text-slate-400">Mobile Number</span>
-                                    <span class="font-mono text-slate-800 dark:text-slate-200"
+                                <div class="flex flex-col gap-1">
+                                    <span
+                                        class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Mobile
+                                        Number</span>
+                                    <span class="font-mono font-medium text-lg text-slate-800 dark:text-slate-200"
                                         x-text="order.mobile_number"></span>
                                 </div>
-                                <div class="flex justify-between">
-                                    <span class="text-sm text-slate-500 dark:text-slate-400">Order ID</span>
-                                    <span class="font-mono text-slate-800 dark:text-slate-200"
+                                <div class="flex flex-col gap-1">
+                                    <span
+                                        class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Order
+                                        ID</span>
+                                    <span class="font-mono font-medium text-lg text-slate-800 dark:text-slate-200"
                                         x-text="'#' + order.id"></span>
                                 </div>
-                                <div class="flex justify-between">
-                                    <span class="text-sm text-slate-500 dark:text-slate-400">Hoodie Details</span>
-                                    <div class="text-right">
-                                        <div class="font-semibold text-slate-800 dark:text-slate-200"
-                                            x-text="order.hoodie?.color + ' - ' + order.hoodie?.size"></div>
-                                        <div class="text-xs text-slate-500" x-show="order.printed_name">Print: <span
-                                                x-text="order.printed_name"></span></div>
+                                <div class="pt-2 border-t border-slate-200 dark:border-slate-700">
+                                    <div class="flex flex-col gap-4 mt-2">
+                                        <div class="flex flex-col gap-1">
+                                            <span
+                                                class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Size</span>
+                                            <div class="font-black text-3xl text-slate-800 dark:text-white"
+                                                x-text="order.hoodie?.size"></div>
+                                        </div>
+                                        <div class="flex flex-col gap-1">
+                                            <span
+                                                class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Color</span>
+                                            <div class="flex items-center gap-2">
+                                                <div class="w-6 h-6 rounded-full border border-slate-200 shadow-sm"
+                                                    :style="'background-color: ' + (order.hoodie?.color?.toLowerCase() ||
+                                                        '#ccc')">
+                                                </div>
+                                                <div class="font-bold text-xl text-slate-800 dark:text-slate-200"
+                                                    x-text="order.hoodie?.color"></div>
+                                            </div>
+                                        </div>
+                                        <div class="text-sm font-medium text-slate-600 dark:text-slate-400"
+                                            x-show="order.printed_name">
+                                            Print: <span x-text="order.printed_name"></span>
+                                        </div>
                                     </div>
                                 </div>
                             </div>

@@ -12,6 +12,7 @@ class HoodieOrder extends Model
     protected $fillable = [
         'full_name',
         'mobile_number',
+        'email',
         'hoodie_id',
         'custom_size_length',
         'custom_size_width',
@@ -21,6 +22,8 @@ class HoodieOrder extends Model
         // 'qr_token', // Removed
         'delivered_at',
         'delivered_by',
+        'email_status',
+        'email_sent_at',
     ];
 
     protected $casts = [
