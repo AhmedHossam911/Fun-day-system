@@ -395,8 +395,10 @@
                     this.matches = [];
                     this.showMatchesModal = false;
 
-                    // Check if delivered
-                    if (match.status === 'DELIVERED') {
+                    // Check Stock First
+                    if (match.hoodie && match.hoodie.stock_quantity <= 0) {
+                        this.errorMsg = 'No Stock Available for this item!';
+                    } else if (match.status === 'DELIVERED') {
                         this.errorMsg = 'Warning: Order matches, but it has ALREADY been delivered!';
                     } else {
                         this.errorMsg = '';

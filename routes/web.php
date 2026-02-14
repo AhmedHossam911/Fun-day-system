@@ -21,7 +21,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('inventory/create', [App\Http\Controllers\InventoryController::class, 'create'])->name('inventory.create');
     Route::post('inventory', [App\Http\Controllers\InventoryController::class, 'store'])->name('inventory.store');
     Route::get('inventory/{hoodie}/edit', [App\Http\Controllers\InventoryController::class, 'edit'])->name('inventory.edit');
-    Route::post('/inventory/update', [App\Http\Controllers\InventoryController::class, 'update'])->name('inventory.update');
+    Route::put('/inventory/{hoodie}', [App\Http\Controllers\InventoryController::class, 'update'])->name('inventory.update');
 
     // Email
     Route::get('/orders/email', [App\Http\Controllers\HoodieController::class, 'emailView'])->name('orders.email');
@@ -32,10 +32,16 @@ Route::middleware(['auth'])->group(function () {
     // Order Management
     Route::get('orders/template', [App\Http\Controllers\OrderController::class, 'downloadTemplate'])->name('orders.template');
     Route::get('orders/export-qrs', [App\Http\Controllers\OrderController::class, 'exportQrs'])->name('orders.export-qrs');
+    Route::get('orders/{order}/qr', [App\Http\Controllers\OrderController::class, 'showQr'])->name('orders.qr');
     Route::post('orders/import', [App\Http\Controllers\OrderController::class, 'import'])->name('orders.import');
-    Route::resource('orders', App\Http\Controllers\OrderController::class)->only(['index', 'create', 'store']);
+    Route::resource('orders', App\Http\Controllers\OrderController::class)->only(['index', 'create', 'store', 'edit', 'update']);
 });
 
 Route::get('/login', [App\Http\Controllers\LoginController::class, 'create'])->name('login');
 Route::post('/login', [App\Http\Controllers\LoginController::class, 'store']);
 Route::post('/logout', [App\Http\Controllers\LoginController::class, 'destroy'])->name('logout');
+
+Route::get('/run-queue', function () {
+    \Illuminate\Support\Facades\Artisan::call('queue:work', ['--stop-when-empty' => true]);
+    return 'Queue processed successfully';
+});

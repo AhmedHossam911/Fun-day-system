@@ -20,9 +20,79 @@
                 </div>
             @endif
 
+
+
+            <!-- Search & Filters -->
+            <div
+                class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 mb-6">
+                <form action="{{ route('inventory.index') }}" method="GET" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                        <!-- Search -->
+                        <div class="md:col-span-12 lg:col-span-4">
+                            <label for="search" class="sr-only">Search</label>
+                            <div class="relative group">
+                                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                    <svg class="h-5 w-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors"
+                                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                    </svg>
+                                </div>
+                                <input type="text" name="search" id="search" value="{{ request('search') }}"
+                                    class="block w-full pl-11 py-3 rounded-xl border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900/50 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all shadow-sm placeholder:text-slate-400 font-medium"
+                                    placeholder="Search Size or Color...">
+                            </div>
+                        </div>
+
+                        <!-- Size Filter -->
+                        <div class="md:col-span-4 lg:col-span-3">
+                            <select name="size"
+                                class="block w-full py-3 px-4 rounded-xl border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900/50 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-indigo-500 focus:border-transparent shadow-sm cursor-pointer font-medium">
+                                <option value="">Size: All</option>
+                                @foreach ($sizes as $size)
+                                    <option value="{{ $size }}"
+                                        {{ request('size') == $size ? 'selected' : '' }}>{{ $size }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <!-- Color Filter -->
+                        <div class="md:col-span-4 lg:col-span-3">
+                            <select name="color"
+                                class="block w-full py-3 px-4 rounded-xl border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900/50 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-indigo-500 focus:border-transparent shadow-sm cursor-pointer font-medium">
+                                <option value="">Color: All</option>
+                                @foreach ($colors as $color)
+                                    <option value="{{ $color }}"
+                                        {{ request('color') == $color ? 'selected' : '' }}>{{ $color }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="md:col-span-12 lg:col-span-2 flex gap-2">
+                            <button type="submit"
+                                class="flex-1 bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 dark:hover:bg-slate-600 text-white font-bold py-3 px-4 rounded-xl shadow-lg hover:shadow-xl transform active:scale-95 transition-all flex items-center justify-center gap-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z">
+                                    </path>
+                                </svg>
+                                Filter
+                            </button>
+                            @if (request()->anyFilled(['search', 'size', 'color']))
+                                <a href="{{ route('inventory.index') }}"
+                                    class="flex-shrink-0 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 font-bold py-3 px-4 rounded-xl shadow-sm hover:shadow transition-all flex items-center justify-center">
+                                    Reset
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+                </form>
+            </div>
+
             <div
                 class="bg-white dark:bg-slate-800 overflow-hidden shadow-sm sm:rounded-xl border border-slate-200 dark:border-slate-700">
-                <div class="p-6">
+                <div class="p-0">
                     <div class="hidden md:block">
                         <x-table>
                             <x-slot name="head">
@@ -135,6 +205,10 @@
                             </div>
                         @endforelse
                     </div>
+                </div>
+                <!-- Pagination -->
+                <div class="p-4 border-t border-slate-200 dark:border-slate-700">
+                    {{ $hoodies->links() }}
                 </div>
             </div>
         </div>

@@ -22,7 +22,7 @@ class OrderController extends Controller
             abort(403);
         }
 
-        $query = HoodieOrder::with('hoodie')->latest();
+        $query = HoodieOrder::with('hoodie')->orderBy('id', 'asc');
 
         // Search (ID, Name, Mobile)
         if ($request->filled('search')) {
@@ -42,6 +42,17 @@ class OrderController extends Controller
         // Email Status Filter
         if ($request->filled('email_status')) {
             $query->where('email_status', $request->email_status);
+        }
+
+        // Has Email Filter
+        if ($request->filled('has_email')) {
+            if ($request->has_email === 'yes') {
+                $query->whereNotNull('email')->where('email', '!=', '');
+            } elseif ($request->has_email === 'no') {
+                $query->where(function ($q) {
+                    $q->whereNull('email')->orWhere('email', '');
+                });
+            }
         }
 
         // Size Filter
@@ -191,5 +202,78 @@ class OrderController extends Controller
         }
 
         return response()->download($zipPath)->deleteFileAfterSend(true);
+    }
+
+    public function edit(HoodieOrder $order)
+    {
+        if (!Gate::allows('admin')) {
+            abort(403);
+        }
+
+        if ($order->status === 'DELIVERED') {
+            // return redirect()->route('orders.index')->with('error', 'Cannot edit a delivered order.');
+        }
+
+        $sizes = Hoodie::select('size')->distinct()->pluck('size');
+        $colors = Hoodie::select('color')->distinct()->pluck('color');
+
+        return view('orders.edit', compact('order', 'sizes', 'colors'));
+    }
+
+    public function update(Request $request, HoodieOrder $order)
+    {
+        if (!Gate::allows('admin')) {
+            abort(403);
+        }
+
+        if ($order->status === 'DELIVERED') {
+            return redirect()->route('orders.index')->with('error', 'Cannot update a delivered order.');
+        }
+
+        $request->validate([
+            'full_name' => 'required|string|max:255',
+            'mobile_number' => 'required|string|max:20',
+            'email' => 'nullable|email|max:255',
+            'size' => 'required|string',
+            'color' => 'required|string',
+            'custom_size_length' => 'nullable|numeric',
+            'custom_size_width' => 'nullable|numeric',
+            'printed_name' => 'nullable|string|max:255',
+            'payment_proof_url' => 'nullable|string',
+        ]);
+
+        DB::beginTransaction();
+        try {
+            // Find or Create Hoodie (Inventory) - Handle potential changes
+            $hoodie = Hoodie::firstOrCreate(
+                ['color' => $request->color, 'size' => $request->size],
+                ['stock_quantity' => 0]
+            );
+
+            $order->update([
+                'full_name' => $request->full_name,
+                'mobile_number' => $request->mobile_number,
+                'email' => $request->email,
+                'hoodie_id' => $hoodie->id,
+                'custom_size_length' => $request->custom_size_length,
+                'custom_size_width' => $request->custom_size_width,
+                'printed_name' => $request->printed_name,
+                'payment_proof_url' => $request->payment_proof_url,
+            ]);
+
+            DB::commit();
+            return redirect()->route('orders.index')->with('success', 'Order updated successfully!');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->with('error', 'Failed to update order: ' . $e->getMessage())->withInput();
+        }
+    }
+    public function showQr(HoodieOrder $order)
+    {
+        if (!Gate::allows('admin')) {
+            abort(403);
+        }
+
+        return view('orders.qrs', compact('order'));
     }
 }

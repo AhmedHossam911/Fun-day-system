@@ -8,14 +8,39 @@ use Illuminate\Support\Facades\Gate;
 
 class InventoryController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         if (!Gate::allows('admin')) {
             abort(403);
         }
 
-        $hoodies = Hoodie::orderBy('stock_quantity', 'asc')->get();
-        return view('inventory.index', compact('hoodies'));
+        $query = Hoodie::query();
+
+        // Search (Size or Color text)
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('size', 'like', "%{$search}%")
+                    ->orWhere('color', 'like', "%{$search}%");
+            });
+        }
+
+        // Size Filter
+        if ($request->filled('size')) {
+            $query->where('size', $request->size);
+        }
+
+        // Color Filter
+        if ($request->filled('color')) {
+            $query->where('color', $request->color);
+        }
+
+        $hoodies = $query->orderBy('stock_quantity', 'asc')->paginate(20)->withQueryString();
+
+        $sizes = Hoodie::select('size')->distinct()->whereNotNull('size')->orderBy('size')->pluck('size');
+        $colors = Hoodie::select('color')->distinct()->whereNotNull('color')->orderBy('color')->pluck('color');
+
+        return view('inventory.index', compact('hoodies', 'sizes', 'colors'));
     }
 
     public function create()

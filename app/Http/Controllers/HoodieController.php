@@ -89,6 +89,10 @@ class HoodieController extends Controller
             return response()->json(['error' => 'Order not found for input: ' . $input], 404);
         }
 
+        if ($order->hoodie && $order->hoodie->stock_quantity <= 0) {
+            return response()->json(['error' => 'No Stock Available!', 'order' => $order], 400);
+        }
+
         if ($order->status === 'DELIVERED') {
             return response()->json(['error' => 'Warning: Order #' . $order->id . ' (' . $order->full_name . ') has ALREADY been delivered!', 'order' => $order->load('hoodie')], 400);
         }
